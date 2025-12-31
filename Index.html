@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Happy New Year</title>
+
+  <style>
+    body{
+      margin:0;
+      height:100vh;
+      overflow:hidden;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      flex-direction:column;
+      color:white;
+      font-family: Arial;
+    }
+
+    /* Background image */
+    body::before{
+      content:"";
+      position:fixed;
+      top:0;
+      left:0;
+      width:100%;
+      height:100%;
+      background:url('https://images.unsplash.com/photo-1514846326710-096e4a8035e0?q=80&w=1920') center/cover no-repeat;
+      filter:brightness(0.35);
+      z-index:-2;
+    }
+
+    /* Dark overlay */
+    body::after{
+      content:"";
+      position:fixed;
+      top:0;
+      left:0;
+      width:100%;
+      height:100%;
+      background:rgba(0,0,0,0.3);
+      z-index:-1;
+    }
+
+    h1{
+      font-size:60px;
+      text-shadow:0 0 15px gold;
+      animation: glow 2s infinite;
+      margin-bottom:5px;
+      text-align:center;
+    }
+
+    h2{
+      margin-top:0;
+      font-weight:normal;
+      letter-spacing:2px;
+    }
+
+    p{
+      font-size:20px;
+      opacity:.9;
+    }
+
+    @keyframes glow{
+      0%{text-shadow:0 0 10px gold;}
+      50%{text-shadow:0 0 25px orange;}
+      100%{text-shadow:0 0 10px gold;}
+    }
+
+    canvas{
+      position:fixed;
+      top:0;
+      left:0;
+      pointer-events:none;
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- 🔥 Fireworks Canvas -->
+<canvas id="fireworks"></canvas>
+
+<!-- 🎵 Background Music -->
+<audio id="music" src="music.mp3" autoplay loop></audio>
+
+<!-- ✨ Text -->
+<h1>🎉 Happy New Year 2026 🎉</h1>
+<h2>From — ❤️ Your Friend</h2>
+<p>May this year bring happiness, success and peace 💫</p>
+
+<script>
+/* ===== FIREWORKS SCRIPT ===== */
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let particles = [];
+
+class Particle{
+  constructor(x,y){
+    this.x=x;
+    this.y=y;
+    this.size=Math.random()*3+1;
+    this.speedX=Math.random()*4-2;
+    this.speedY=Math.random()*-4-1;
+    this.color="hsl(" + Math.random()*360 + ",100%,60%)";
+    this.alpha=1;
+  }
+  update(){
+    this.x+=this.speedX;
+    this.y+=this.speedY;
+    this.alpha-=0.02;
+  }
+  draw(){
+    ctx.globalAlpha=this.alpha;
+    ctx.fillStyle=this.color;
+    ctx.beginPath();
+    ctx.arc(this.x,this.y,this.size,0,Math.PI*2);
+    ctx.fill();
+  }
+}
+
+function boom(){
+  let x=Math.random()*canvas.width;
+  let y=Math.random()*canvas.height/2;
+  for(let i=0;i<40;i++){
+    particles.push(new Particle(x,y));
+  }
+}
+
+function handleParticles(){
+  for(let i=0;i<particles.length;i++){
+    particles[i].update();
+    particles[i].draw();
+    if(particles[i].alpha<=0){
+      particles.splice(i,1);
+      i--;
+    }
+  }
+}
+
+setInterval(boom,700);
+
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  handleParticles();
+  requestAnimationFrame(animate);
+}
+animate();
+
+/* Resize support */
+window.addEventListener("resize",()=>{
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+</script>
+
+</body>
+</html>
